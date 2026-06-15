@@ -1,0 +1,339 @@
+# Ansible Core Concepts
+
+Ansible is a configuration management and automation tool used to manage multiple machines from a single control node using SSH. It is agentless, meaning no software is installed on managed nodes.
+
+---
+
+# 1. What is Ansible?
+
+Ansible is an **agentless automation tool**.
+
+- Uses SSH for communication
+- No agent required on managed nodes
+- Uses YAML for configuration
+- Executes tasks remotely from a control node
+
+
+
+---
+
+# 2. Control Node
+
+The machine where Ansible is installed.
+
+Responsibilities:
+- Stores playbooks
+- Stores inventory
+- Executes Ansible commands
+
+---
+
+# 3. Managed Node
+
+Machines controlled by Ansible.
+
+Requirements:
+- SSH access
+- Python installed
+
+---
+
+# 4. Inventory
+
+Inventory defines which machines Ansible manages.
+
+Example:
+
+```ini
+[web]
+192.168.1.20
+192.168.1.21
+
+[db]
+192.168.1.30
+
+
+web group
+ ├── server1
+ ├── server2
+
+db group
+ └── server3
+
+```
+ 
+
+# 5. Ad-hoc Commands
+
+One-line commands for quick operations.
+
+Examples:
+```
+ansible web -m ping
+ansible web -a "uptime"
+ansible web -m apt -a "name=nginx state=present" -b
+
+```
+
+Use case:
+
+    - Quick checks
+    - Simple tasks
+    -Testing connectivity
+
+
+## 6. YAML (Yet Another Markup Language)
+
+Ansible uses YAML for playbooks and configuration.
+
+**Rules:**
+- Indentation matters
+- Use spaces (not tabs)
+
+```yaml
+user: ubuntu
+port: 22
+
+
+
+List
+packages:
+  - nginx
+  - git
+  - curl
+
+
+Dictionary
+
+server:
+  name: web01
+  ip: 192.168.1.20
+
+
+  ```
+
+# 7. Playbook
+A playbook defines automation steps.
+
+Example:
+  ---
+- hosts: web
+  tasks:
+    - name: Install nginx
+      apt:
+        name: nginx
+        state: present
+
+
+
+# 8. Play
+A play maps hosts to tasks.
+
+Hosts → Tasks
+
+Example:
+```
+yaml
+- hosts: web
+```
+# 9. Tasks
+A task is a single action.
+
+Example:
+
+yaml
+tasks:
+  - name: Install nginx
+    apt:
+      name: nginx
+      state: present
+# 10. Modules
+Modules perform specific actions.
+
+Common modules:
+
+Module	Purpose
+ping	Test connection
+apt	Install packages
+yum	RHEL packages
+service	Manage services
+file	File operations
+copy	Copy files
+user	Manage users
+Example:
+
+```
+yaml
+apt:
+  name: nginx
+  state: present
+
+```
+
+# 11. Idempotency
+
+Running the same playbook multiple times produces the same result.
+
+Example:
+
+```
+yaml
+apt:
+  name: nginx
+  state: present
+If already installed:
+changed: false
+
+```
+
+# 12. Variables
+Used to store reusable values.
+
+
+Example:
+```
+yaml
+vars:
+  package_name: nginx
+Usage:
+
+yaml
+apt:
+  name: "{{ package_name }}"
+
+```
+# 13. Facts
+System information collected automatically.
+
+Examples:
+
+**OS type**
+
+- IP address
+- CPU
+- Memory
+
+Command:
+
+```
+bash
+ansible all -m setup
+
+```
+**Usage:**
+
+```
+yaml
+{{ ansible_hostname }}
+{{ ansible_os_family }}
+
+```
+# 14. Handlers
+Triggered only when notified.
+
+Example:
+```
+yaml
+tasks:
+  - name: Update config
+    copy:
+      src: nginx.conf
+      dest: /etc/nginx/nginx.conf
+    notify: Restart nginx
+
+handlers:
+  - name: Restart nginx
+    service:
+      name: nginx
+      state: restarted
+
+```
+
+# 15. Templates
+
+**Dynamic configuration using Jinja2.**
+
+```
+
+Example template (nginx.conf.j2):
+
+text
+server_name={{ hostname }}
+Playbook:
+
+yaml
+template:
+  src: nginx.conf.j2
+  dest: /etc/nginx/nginx.conf
+
+```
+
+# 16. Roles
+
+Used to organize large projects.
+Structure:
+
+text
+roles/
+ └── webserver/
+     ├── tasks/
+     ├── handlers/
+     ├── templates/
+     ├── files/
+     ├── vars/
+     └── defaults/
+Usage:
+```
+yaml
+- hosts: web
+  roles:
+    - webserver
+```
+# 17. Tags
+
+Run specific tasks only.
+
+Example:
+
+```
+yaml
+tasks:
+  - name: Install nginx
+    apt:
+      name: nginx
+      state: present
+    tags: install
+Run:
+
+bash
+ansible-playbook site.yml --tags install
+```
+# 18. Become (Privilege Escalation)
+Run tasks as root.
+
+```yaml
+- hosts: web
+  become: yes
+Or:
+
+bash
+ansible web -m apt -a "name=nginx state=present" -b
+```
+# 19. Overall Workflow
+Inventory → Playbook → Variables → Tasks → Modules → Managed Nodes
+
+**Summary (Key Concepts)**
+- Inventory → list of servers
+- YAML → configuration format
+- Playbook → automation file
+- Play → mapping of hosts to tasks
+- Tasks → actions
+- Modules → execution units
+- Variables → reusable values
+- Facts → system info
+- Handlers → conditional actions
+- Roles → structured automation
+- Idempotency → safe repeated execution
+
+
+

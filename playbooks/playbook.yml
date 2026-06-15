@@ -1,0 +1,12 @@
+---
+- name: Testing include_vars
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Load variables from a file
+      ansible.builtin.include_vars:
+        file: vars/my_config.yml
+
+    - name: Print the loaded variable
+      ansible.builtin.debug:
+        msg: "The message is: {{ test_message }}, on port {{ app_port }}"

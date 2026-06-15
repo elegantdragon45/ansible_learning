@@ -1,0 +1,16 @@
+all:
+  hosts:
+    Ubuntu12:
+      ansible_host: 192.168.17.129
+    Oracle9:
+      ansible_host: 192.168.17.130
+  children:
+    webservers:
+      hosts:
+        Ubuntu12:
+        Oracle9:
+      vars:
+        http_port: 80
+
+
+

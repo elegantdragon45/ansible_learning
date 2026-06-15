@@ -1,0 +1,14 @@
+---
+- name: Ping all webservers and show OS info
+  hosts: webservers
+  gather_facts: yes   # collects system info (default: yes)
+  tasks:
+    - name: Ping test
+      ansible.builtin.ping:
+
+    - name: Show OS family only if fact exists
+      debug:
+        msg: "This host runs {{ ansible_os_family }}"
+      when: ansible_os_family is defined
+    
+

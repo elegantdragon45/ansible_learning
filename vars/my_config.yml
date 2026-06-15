@@ -1,0 +1,4 @@
+---
+# Variables to be imported
+test_message: "Hello from an imported file!"
+app_port: 9090

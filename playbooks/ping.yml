@@ -1,0 +1,8 @@
+---
+- name: Ping all servers from inventory
+  hosts: all          # Targets every host in your inventory
+  gather_facts: no    # Not needed for ping, speeds up execution
+
+  tasks:
+    - name: Ping test
+      ansible.builtin.ping:

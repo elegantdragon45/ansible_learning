@@ -1,0 +1,13 @@
+- name: Install nginx only on Oracle Linux 9
+  hosts: all
+  gather_facts: yes   # 'yes' is the default; required for conditional
+  become: true
+  tasks:
+    - name: Install nginx using the generic package module
+      ansible.builtin.package:
+        name: nginx
+        state: present
+      when: 
+        - ansible_distribution == "OracleLinux"
+        - ansible_distribution_major_version == "9"
+
